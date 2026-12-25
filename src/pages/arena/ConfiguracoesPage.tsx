@@ -3,7 +3,6 @@ import { Layout } from '@/components/Layout';
 import { useArena } from '@/hooks/useArena';
 import { neon } from '@/lib/neon';
 import {
-  Plus,
   Loader2,
   Pencil,
   Trash2,
@@ -11,7 +10,6 @@ import {
   Play,
   AlertCircle,
   CheckCircle2,
-  X,
   Dumbbell,
   Grid,
 } from 'lucide-react';
@@ -87,11 +85,10 @@ export function ConfiguracoesPage() {
   const [professores, setProfessores] = useState<ProfOpt[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Modal Nova / Editar Aula
-  const [modalOpen, setModalOpen] = useState(false);
+  // Formulário inline Nova / Editar Aula
   const [editId, setEditId] = useState<string | null>(null);
   const [nomeAula, setNomeAula] = useState('');
-  const [diasSel, setDiasSel] = useState<number[]>([1]);
+  const [diasSel, setDiasSel] = useState<number[]>([1, 3]);
   const [horaInicio, setHoraInicio] = useState('07:00');
   const [duracaoMin, setDuracaoMin] = useState(60);
   const [profId, setProfId] = useState('');
@@ -158,7 +155,7 @@ export function ConfiguracoesPage() {
     loadAll();
   }, [loadAll]);
 
-  function abrirNovaAula() {
+  function limparFormularioAula() {
     setEditId(null);
     setNomeAula('');
     setDiasSel([1, 3]);
@@ -178,7 +175,6 @@ export function ConfiguracoesPage() {
     setAparecerTP(true);
     setAparecerGP(true);
     setErro(null);
-    setModalOpen(true);
   }
 
   function abrirEditarAula(a: TurmaConfig) {
@@ -201,7 +197,7 @@ export function ConfiguracoesPage() {
     setAparecerTP(a.aparecer_tp);
     setAparecerGP(a.aparecer_gp);
     setErro(null);
-    setModalOpen(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   async function handleCriarProfessorRapido() {
@@ -345,7 +341,7 @@ export function ConfiguracoesPage() {
         }
       }
 
-      setModalOpen(false);
+      limparFormularioAula();
       setSucesso('Aula salva e sincronizada com o sistema!');
       await loadAll();
     } catch (err) {
@@ -444,20 +440,340 @@ export function ConfiguracoesPage() {
       ) : secao === 'quadras' ? (
         <QuadrasConfigSection arenaId={arena.id} />
       ) : secao === 'aulas' ? (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
+        <div className="space-y-6">
+          {/* Formulário inline de Nova / Editar Aula diretamente na aba */}
+          <div className="rounded-2xl bg-white border border-stone-200 shadow-sm p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-lg font-bold text-stone-900">
+                  {editId ? 'Editar Aula' : 'Nova Aula'}
+                </h2>
+                <p className="text-xs text-stone-500">
+                  Preencha os dados abaixo para cadastrar ou atualizar uma aula sincronizada com a grade e o calendário
+                </p>
+              </div>
+              {editId && (
+                <button
+                  type="button"
+                  onClick={limparFormularioAula}
+                  className="px-3 py-1.5 rounded-xl border border-stone-200 text-xs font-semibold text-stone-600 hover:bg-stone-50 cursor-pointer"
+                >
+                  Cancelar edição
+                </button>
+              )}
+            </div>
+
+            {erro && (
+              <div className="flex items-start gap-2 rounded-xl bg-red-50 border border-red-200 p-3 text-xs text-red-700">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{erro}</span>
+              </div>
+            )}
+
+            <div>
+              <label className="block text-xs font-medium text-stone-600 mb-1">
+                Nome da aula (opcional)
+              </label>
+              <input
+                type="text"
+                value={nomeAula}
+                onChange={(e) => setNomeAula(e.target.value)}
+                placeholder="Ex: Beach Tennis Intermediário"
+                className="w-full px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-sm text-stone-900"
+              />
+            </div>
+
+            {/* Dias da semana */}
+            <div>
+              <label className="block text-xs font-medium text-stone-600 mb-1.5">
+                Dias da semana
+              </label>
+              <div className="flex flex-wrap gap-1.5">
+                {DIAS_SEMANA.map((d) => {
+                  const ativo = diasSel.includes(d.id);
+                  return (
+                    <button
+                      key={d.id}
+                      type="button"
+                      onClick={() =>
+                        setDiasSel((prev) =>
+                          ativo ? prev.filter((x) => x !== d.id) : [...prev, d.id]
+                        )
+                      }
+                      className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                        ativo
+                          ? 'bg-amber-400 border-amber-500 text-stone-950'
+                          : 'bg-white border-stone-200 text-stone-600'
+                      }`}
+                    >
+                      {d.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-medium text-stone-600 mb-1">
+                  Horário de início
+                </label>
+                <input
+                  type="time"
+                  value={horaInicio}
+                  onChange={(e) => setHoraInicio(e.target.value)}
+                  className="w-full px-3 py-2 bg-white border border-stone-300 rounded-xl text-sm text-stone-900"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-stone-600 mb-1">
+                  Duração
+                </label>
+                <select
+                  value={duracaoMin}
+                  onChange={(e) => setDuracaoMin(Number(e.target.value))}
+                  className="w-full px-3 py-2 bg-white border border-stone-300 rounded-xl text-sm text-stone-900"
+                >
+                  <option value={30}>30 minutos</option>
+                  <option value={60}>1 hora</option>
+                  <option value={90}>1h 30min</option>
+                  <option value={120}>2 horas</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Professor + cadastro rápido */}
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-xs font-medium text-stone-600">
+                  Professor
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setCriandoProf(!criandoProf)}
+                  className="text-xs font-semibold text-amber-700 hover:underline cursor-pointer"
+                >
+                  + Novo professor
+                </button>
+              </div>
+              {criandoProf ? (
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={novoProfNome}
+                    onChange={(e) => setNovoProfNome(e.target.value)}
+                    placeholder="Nome do professor..."
+                    className="flex-1 px-3 py-2 bg-white border border-stone-300 rounded-xl text-sm text-stone-900"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleCriarProfessorRapido}
+                    className="px-3.5 py-2 rounded-xl bg-amber-400 text-stone-950 font-bold text-xs cursor-pointer"
+                  >
+                    Salvar
+                  </button>
+                </div>
+              ) : (
+                <select
+                  value={profId}
+                  onChange={(e) => setProfId(e.target.value)}
+                  className="w-full px-3 py-2 bg-white border border-stone-300 rounded-xl text-sm text-stone-900"
+                >
+                  {professores.length === 0 && (
+                    <option value="">Cadastre um professor clicando em + Novo professor</option>
+                  )}
+                  {professores.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.nome}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-medium text-stone-600 mb-1">
+                  Modalidade
+                </label>
+                <select
+                  value={modalidade}
+                  onChange={(e) => setModalidade(e.target.value)}
+                  className="w-full px-3 py-2 bg-white border border-stone-300 rounded-xl text-sm text-stone-900"
+                >
+                  <option value="beach_tennis">Beach Tennis</option>
+                  <option value="tenis">Tênis</option>
+                  <option value="padel">Padel</option>
+                  <option value="pickleball">Pickleball</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-stone-600 mb-1">
+                  Nível
+                </label>
+                <select
+                  value={nivel}
+                  onChange={(e) => setNivel(e.target.value)}
+                  className="w-full px-3 py-2 bg-white border border-stone-300 rounded-xl text-sm text-stone-900"
+                >
+                  <option value="iniciante">Iniciante</option>
+                  <option value="intermediario">Intermediário</option>
+                  <option value="avancado">Avançado</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Quadra (opcional) */}
+            <div>
+              <label className="block text-xs font-medium text-stone-600 mb-1">
+                Quadra (opcional)
+              </label>
+              <select
+                value={quadraId}
+                onChange={(e) => setQuadraId(e.target.value)}
+                className="w-full px-3 py-2 bg-white border border-stone-300 rounded-xl text-sm text-stone-900"
+              >
+                <option value="">Quadra a definir (escolher depois)</option>
+                {quadras.map((q) => (
+                  <option key={q.id} value={q.id}>
+                    {q.nome}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Repetir */}
+            <div className="rounded-xl bg-stone-50 border border-stone-200 p-3.5 space-y-3">
+              <label className="flex items-center gap-2 text-sm font-semibold text-stone-800 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={repetir}
+                  onChange={(e) => setRepetir(e.target.checked)}
+                  className="accent-amber-500 w-4 h-4"
+                />
+                Repetir esta aula
+              </label>
+
+              {repetir && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs text-stone-500 mb-1">
+                      Frequência
+                    </label>
+                    <select
+                      value={frequencia}
+                      onChange={(e) => setFrequencia(e.target.value)}
+                      className="w-full px-3 py-2 bg-white border border-stone-300 rounded-lg text-xs text-stone-900"
+                    >
+                      <option value="semanal">Toda semana</option>
+                      <option value="quinzenal">A cada duas semanas</option>
+                      <option value="mensal">Todo mês</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs text-stone-500 mb-1">
+                      Termina em (opcional)
+                    </label>
+                    <input
+                      type="date"
+                      value={dataFimRep}
+                      onChange={(e) => setDataFimRep(e.target.value)}
+                      className="w-full px-3 py-2 bg-white border border-stone-300 rounded-lg text-xs text-stone-900"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Vagas por origem */}
+            <div className="space-y-2">
+              <label className="block text-xs font-medium text-stone-600">
+                Vagas por origem
+              </label>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div>
+                  <span className="text-[11px] text-emerald-700 font-semibold">
+                    Mensalista
+                  </span>
+                  <input
+                    type="number"
+                    min={0}
+                    value={vagasMensalista}
+                    onChange={(e) => setVagasMensalista(Number(e.target.value) || 0)}
+                    className="w-full px-2.5 py-1.5 bg-white border border-stone-300 rounded-lg text-sm text-stone-900"
+                  />
+                </div>
+                <div>
+                  <span className="text-[11px] text-sky-700 font-semibold">TP</span>
+                  <input
+                    type="number"
+                    min={0}
+                    value={vagasTP}
+                    onChange={(e) => setVagasTP(Number(e.target.value) || 0)}
+                    className="w-full px-2.5 py-1.5 bg-white border border-stone-300 rounded-lg text-sm text-stone-900"
+                  />
+                </div>
+                <div>
+                  <span className="text-[11px] text-purple-700 font-semibold">GP</span>
+                  <input
+                    type="number"
+                    min={0}
+                    value={vagasGP}
+                    onChange={(e) => setVagasGP(Number(e.target.value) || 0)}
+                    className="w-full px-2.5 py-1.5 bg-white border border-stone-300 rounded-lg text-sm text-stone-900"
+                  />
+                </div>
+                <div>
+                  <span className="text-[11px] text-amber-800 font-semibold">
+                    Avulso
+                  </span>
+                  <input
+                    type="number"
+                    min={0}
+                    value={vagasAvulso}
+                    onChange={(e) => setVagasAvulso(Number(e.target.value) || 0)}
+                    className="w-full px-2.5 py-1.5 bg-white border border-stone-300 rounded-lg text-sm text-stone-900"
+                  />
+                </div>
+              </div>
+              <div className="flex gap-4 pt-1 text-xs text-stone-700">
+                <label className="flex items-center gap-1.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={aparecerTP}
+                    onChange={(e) => setAparecerTP(e.target.checked)}
+                    className="accent-sky-600"
+                  />
+                  Aparecer no TP
+                </label>
+                <label className="flex items-center gap-1.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={aparecerGP}
+                    onChange={(e) => setAparecerGP(e.target.checked)}
+                    className="accent-purple-600"
+                  />
+                  Aparecer no GP
+                </label>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2 border-t border-stone-100">
+              <button
+                type="button"
+                onClick={handleSalvarAula}
+                disabled={salvando}
+                className="px-6 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-stone-950 font-bold text-sm cursor-pointer"
+              >
+                {salvando ? 'Salvando...' : editId ? 'Atualizar aula' : 'Salvar aula'}
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-3">
             <h2 className="text-lg font-bold text-stone-900">
               Aulas Cadastradas ({aulas.length})
             </h2>
-            <button
-              type="button"
-              onClick={abrirNovaAula}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-stone-950 font-bold text-sm transition cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              Nova aula
-            </button>
-          </div>
 
           {loading ? (
             <div className="flex items-center justify-center py-16">
@@ -559,338 +875,9 @@ export function ConfiguracoesPage() {
               })}
             </div>
           )}
-        </div>
-      ) : null}
-
-      {/* Modal Nova / Editar Aula */}
-      {modalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="w-full max-w-xl rounded-2xl bg-white border border-stone-200 shadow-xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-stone-900">
-                {editId ? 'Editar Aula' : 'Nova Aula'}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                className="text-stone-400 hover:text-stone-900 cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {erro && (
-              <div className="flex items-start gap-2 rounded-xl bg-red-50 border border-red-200 p-3 text-xs text-red-700">
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>{erro}</span>
-              </div>
-            )}
-
-            <div>
-              <label className="block text-xs font-medium text-stone-600 mb-1">
-                Nome da aula (opcional)
-              </label>
-              <input
-                type="text"
-                value={nomeAula}
-                onChange={(e) => setNomeAula(e.target.value)}
-                placeholder="Ex: Beach Tennis Intermediário"
-                className="w-full px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-sm text-stone-900"
-              />
-            </div>
-
-            {/* Dias da semana */}
-            <div>
-              <label className="block text-xs font-medium text-stone-600 mb-1.5">
-                Dias da semana
-              </label>
-              <div className="flex flex-wrap gap-1.5">
-                {DIAS_SEMANA.map((d) => {
-                  const ativo = diasSel.includes(d.id);
-                  return (
-                    <button
-                      key={d.id}
-                      type="button"
-                      onClick={() =>
-                        setDiasSel((prev) =>
-                          ativo ? prev.filter((x) => x !== d.id) : [...prev, d.id]
-                        )
-                      }
-                      className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
-                        ativo
-                          ? 'bg-amber-400 border-amber-500 text-stone-950'
-                          : 'bg-white border-stone-200 text-stone-600'
-                      }`}
-                    >
-                      {d.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-medium text-stone-600 mb-1">
-                  Horário de início
-                </label>
-                <input
-                  type="time"
-                  value={horaInicio}
-                  onChange={(e) => setHoraInicio(e.target.value)}
-                  className="w-full px-3 py-2 bg-white border border-stone-300 rounded-xl text-sm text-stone-900"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-stone-600 mb-1">
-                  Duração
-                </label>
-                <select
-                  value={duracaoMin}
-                  onChange={(e) => setDuracaoMin(Number(e.target.value))}
-                  className="w-full px-3 py-2 bg-white border border-stone-300 rounded-xl text-sm text-stone-900"
-                >
-                  <option value={30}>30 minutos</option>
-                  <option value={60}>1 hora</option>
-                  <option value={90}>1h 30min</option>
-                  <option value={120}>2 horas</option>
-                </select>
-              </div>
-            </div>
-
-            {/* Professor + cadastro rápido */}
-            <div>
-              <div className="flex items-center justify-between mb-1">
-                <label className="text-xs font-medium text-stone-600">
-                  Professor
-                </label>
-                <button
-                  type="button"
-                  onClick={() => setCriandoProf(!criandoProf)}
-                  className="text-xs font-semibold text-amber-700 hover:underline cursor-pointer"
-                >
-                  + Novo professor
-                </button>
-              </div>
-              {criandoProf ? (
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={novoProfNome}
-                    onChange={(e) => setNovoProfNome(e.target.value)}
-                    placeholder="Nome do professor..."
-                    className="flex-1 px-3 py-2 bg-white border border-stone-300 rounded-xl text-sm text-stone-900"
-                  />
-                  <button
-                    type="button"
-                    onClick={handleCriarProfessorRapido}
-                    className="px-3.5 py-2 rounded-xl bg-amber-400 text-stone-950 font-bold text-xs cursor-pointer"
-                  >
-                    Salvar
-                  </button>
-                </div>
-              ) : (
-                <select
-                  value={profId}
-                  onChange={(e) => setProfId(e.target.value)}
-                  className="w-full px-3 py-2 bg-white border border-stone-300 rounded-xl text-sm text-stone-900"
-                >
-                  {professores.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.nome}
-                    </option>
-                  ))}
-                </select>
-              )}
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-medium text-stone-600 mb-1">
-                  Modalidade
-                </label>
-                <select
-                  value={modalidade}
-                  onChange={(e) => setModalidade(e.target.value)}
-                  className="w-full px-3 py-2 bg-white border border-stone-300 rounded-xl text-sm text-stone-900"
-                >
-                  <option value="beach_tennis">Beach Tennis</option>
-                  <option value="tenis">Tênis</option>
-                  <option value="padel">Padel</option>
-                  <option value="pickleball">Pickleball</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-stone-600 mb-1">
-                  Nível
-                </label>
-                <select
-                  value={nivel}
-                  onChange={(e) => setNivel(e.target.value)}
-                  className="w-full px-3 py-2 bg-white border border-stone-300 rounded-xl text-sm text-stone-900"
-                >
-                  <option value="iniciante">Iniciante</option>
-                  <option value="intermediario">Intermediário</option>
-                  <option value="avancado">Avançado</option>
-                </select>
-              </div>
-            </div>
-
-            {/* Quadra (opcional) */}
-            <div>
-              <label className="block text-xs font-medium text-stone-600 mb-1">
-                Quadra (opcional)
-              </label>
-              <select
-                value={quadraId}
-                onChange={(e) => setQuadraId(e.target.value)}
-                className="w-full px-3 py-2 bg-white border border-stone-300 rounded-xl text-sm text-stone-900"
-              >
-                <option value="">Quadra a definir (escolher depois)</option>
-                {quadras.map((q) => (
-                  <option key={q.id} value={q.id}>
-                    {q.nome}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Repetir */}
-            <div className="rounded-xl bg-stone-50 border border-stone-200 p-3.5 space-y-3">
-              <label className="flex items-center gap-2 text-sm font-semibold text-stone-800 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={repetir}
-                  onChange={(e) => setRepetir(e.target.checked)}
-                  className="accent-amber-500 w-4 h-4"
-                />
-                Repetir esta aula
-              </label>
-
-              {repetir && (
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs text-stone-500 mb-1">
-                      Frequência
-                    </label>
-                    <select
-                      value={frequencia}
-                      onChange={(e) => setFrequencia(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-stone-300 rounded-lg text-xs text-stone-900"
-                    >
-                      <option value="semanal">Toda semana</option>
-                      <option value="quinzenal">A cada duas semanas</option>
-                      <option value="mensal">Todo mês</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs text-stone-500 mb-1">
-                      Termina em (opcional)
-                    </label>
-                    <input
-                      type="date"
-                      value={dataFimRep}
-                      onChange={(e) => setDataFimRep(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-stone-300 rounded-lg text-xs text-stone-900"
-                    />
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Vagas por origem */}
-            <div className="space-y-2">
-              <label className="block text-xs font-medium text-stone-600">
-                Vagas por origem
-              </label>
-              <div className="grid grid-cols-4 gap-2">
-                <div>
-                  <span className="text-[11px] text-emerald-700 font-semibold">
-                    Mensalista
-                  </span>
-                  <input
-                    type="number"
-                    min={0}
-                    value={vagasMensalista}
-                    onChange={(e) => setVagasMensalista(Number(e.target.value) || 0)}
-                    className="w-full px-2.5 py-1.5 bg-white border border-stone-300 rounded-lg text-sm text-stone-900"
-                  />
-                </div>
-                <div>
-                  <span className="text-[11px] text-sky-700 font-semibold">TP</span>
-                  <input
-                    type="number"
-                    min={0}
-                    value={vagasTP}
-                    onChange={(e) => setVagasTP(Number(e.target.value) || 0)}
-                    className="w-full px-2.5 py-1.5 bg-white border border-stone-300 rounded-lg text-sm text-stone-900"
-                  />
-                </div>
-                <div>
-                  <span className="text-[11px] text-purple-700 font-semibold">GP</span>
-                  <input
-                    type="number"
-                    min={0}
-                    value={vagasGP}
-                    onChange={(e) => setVagasGP(Number(e.target.value) || 0)}
-                    className="w-full px-2.5 py-1.5 bg-white border border-stone-300 rounded-lg text-sm text-stone-900"
-                  />
-                </div>
-                <div>
-                  <span className="text-[11px] text-amber-800 font-semibold">
-                    Avulso
-                  </span>
-                  <input
-                    type="number"
-                    min={0}
-                    value={vagasAvulso}
-                    onChange={(e) => setVagasAvulso(Number(e.target.value) || 0)}
-                    className="w-full px-2.5 py-1.5 bg-white border border-stone-300 rounded-lg text-sm text-stone-900"
-                  />
-                </div>
-              </div>
-              <div className="flex gap-4 pt-1 text-xs text-stone-700">
-                <label className="flex items-center gap-1.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={aparecerTP}
-                    onChange={(e) => setAparecerTP(e.target.checked)}
-                    className="accent-sky-600"
-                  />
-                  Aparecer no TP
-                </label>
-                <label className="flex items-center gap-1.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={aparecerGP}
-                    onChange={(e) => setAparecerGP(e.target.checked)}
-                    className="accent-purple-600"
-                  />
-                  Aparecer no GP
-                </label>
-              </div>
-            </div>
-
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                className="px-4 py-2 rounded-xl border border-stone-200 text-sm text-stone-700 cursor-pointer"
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                onClick={handleSalvarAula}
-                disabled={salvando}
-                className="px-5 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-stone-950 font-bold text-sm cursor-pointer"
-              >
-                {salvando ? 'Salvando...' : 'Salvar aula'}
-              </button>
-            </div>
           </div>
         </div>
-      )}
+      ) : null}
     </Layout>
   );
 }
