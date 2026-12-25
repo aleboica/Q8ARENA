@@ -94,6 +94,7 @@ export function DadosArenaModal({
   const [novoFerFechado, setNovoFerFechado] = useState(true);
   const [novoFerAbre, setNovoFerAbre] = useState('08:00');
   const [novoFerFecha, setNovoFerFecha] = useState('14:00');
+  const [ferErro, setFerErro] = useState<string | null>(null);
 
   // c) Regras Padrão
   const [slotIntervalMode, setSlotIntervalMode] = useState<'30m' | '60m' | 'custom'>(
@@ -209,20 +210,33 @@ export function DadosArenaModal({
     }));
   }
 
+  function replicarTodosOsDias() {
+    const base = horarios['1'] || { aberto: true, abre: '06:00', fecha: '23:00' };
+    const next: Record<string, HorarioDia> = {};
+    DIAS_SEMANA.forEach((d) => {
+      next[d.key] = { ...base };
+    });
+    setHorarios(next);
+  }
+
   function adicionarFeriado() {
-    if (!novoFerData || !novoFerDesc.trim()) return;
+    setFerErro(null);
+    if (!novoFerData) {
+      setFerErro('Selecione a data do feriado antes de clicar em Adicionar.');
+      return;
+    }
+    const descFinal = novoFerDesc.trim() || 'Feriado';
     if (!novoFerFechado && novoFerAbre >= novoFerFecha) {
-      setFeedback({
-        tipo: 'erro',
-        msg: 'No feriado com horário reduzido, a abertura deve ser anterior ao fechamento.',
-      });
+      setFerErro(
+        'No feriado com horário reduzido, a abertura deve ser anterior ao fechamento.'
+      );
       return;
     }
     setFeriados((prev) => [
       ...prev,
       {
         data: novoFerData,
-        descricao: novoFerDesc.trim(),
+        descricao: descFinal,
         fechado: novoFerFechado,
         abre: novoFerFechado ? undefined : novoFerAbre,
         fecha: novoFerFechado ? undefined : novoFerFecha,
@@ -561,21 +575,36 @@ export function DadosArenaModal({
               {/* b) Horário de Funcionamento */}
               <section className="rounded-2xl bg-white border border-stone-200 p-5 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-stone-900 font-bold text-sm">
-                    <Clock className="w-4 h-4 text-amber-600" />
-                    <span>Horário de Funcionamento da Arena (Regra-mãe)</span>
+                  <div>
+                    <div className="flex items-center gap-2 text-stone-900 font-bold text-sm">
+                      <Clock className="w-4 h-4 text-amber-600" />
+                      <span>Horário de Funcionamento da Arena (Regra-mãe)</span>
+                    </div>
+                    <p className="text-xs text-stone-500 mt-0.5">
+                      Define os limites de abertura e fechamento na Grade de Quadras, Hoje na Arena e Calendário
+                    </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={replicarDiasUteis}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 hover:underline cursor-pointer"
-                  >
-                    <Copy className="w-3.5 h-3.5" />
-                    Replicar para dias úteis
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={replicarDiasUteis}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-semibold text-amber-800 cursor-pointer transition"
+                    >
+                      <Copy className="w-3.5 h-3.5" />
+                      Seg → Dias úteis
+                    </button>
+                    <button
+                      type="button"
+                      onClick={replicarTodosOsDias}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 border border-stone-200 text-xs font-semibold text-stone-700 cursor-pointer transition"
+                    >
+                      <Copy className="w-3.5 h-3.5" />
+                      Seg → Todos os dias
+                    </button>
+                  </div>
                 </div>
 
-                <div className="space-y-2">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                   {DIAS_SEMANA.map((d) => {
                     const h = horarios[d.key] || {
                       aberto: true,
@@ -585,32 +614,49 @@ export function DadosArenaModal({
                     return (
                       <div
                         key={d.key}
-                        className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-xs"
+                        className={`flex items-center justify-between gap-2 p-3 rounded-xl border transition text-xs ${
+                          h.aberto
+                            ? 'bg-white border-stone-200 shadow-xs'
+                            : 'bg-stone-50 border-stone-200/70 opacity-75'
+                        }`}
                       >
                         <div className="flex items-center gap-2.5">
                           <button
                             type="button"
+                            role="switch"
+                            aria-checked={h.aberto}
                             onClick={() =>
                               setHorarios((prev) => ({
                                 ...prev,
                                 [d.key]: { ...h, aberto: !h.aberto },
                               }))
                             }
-                            className={`px-2.5 py-1 rounded-lg font-bold transition cursor-pointer ${
-                              h.aberto
-                                ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-                                : 'bg-stone-200 text-stone-600 border border-stone-300'
+                            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition cursor-pointer ${
+                              h.aberto ? 'bg-emerald-500' : 'bg-stone-300'
                             }`}
                           >
-                            {h.aberto ? 'Aberto' : 'Fechado'}
+                            <span
+                              className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition ${
+                                h.aberto ? 'translate-x-6' : 'translate-x-1'
+                              }`}
+                            />
                           </button>
-                          <span className="font-semibold text-stone-800 w-16">
-                            {d.label}
-                          </span>
+                          <div>
+                            <span className="font-bold text-stone-900 block">
+                              {d.label}
+                            </span>
+                            <span
+                              className={`text-[10px] font-semibold ${
+                                h.aberto ? 'text-emerald-700' : 'text-stone-400'
+                              }`}
+                            >
+                              {h.aberto ? 'Aberto' : 'Fechado'}
+                            </span>
+                          </div>
                         </div>
 
                         {h.aberto ? (
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-1.5">
                             <input
                               type="time"
                               value={h.abre}
@@ -620,9 +666,9 @@ export function DadosArenaModal({
                                   [d.key]: { ...h, abre: e.target.value },
                                 }))
                               }
-                              className="px-2.5 py-1 bg-white border border-stone-300 rounded-lg text-stone-900"
+                              className="px-2 py-1.5 bg-stone-50 border border-stone-300 rounded-lg text-xs font-semibold text-stone-900"
                             />
-                            <span className="text-stone-400">às</span>
+                            <span className="text-stone-400 font-medium">às</span>
                             <input
                               type="time"
                               value={h.fecha}
@@ -632,11 +678,13 @@ export function DadosArenaModal({
                                   [d.key]: { ...h, fecha: e.target.value },
                                 }))
                               }
-                              className="px-2.5 py-1 bg-white border border-stone-300 rounded-lg text-stone-900"
+                              className="px-2 py-1.5 bg-stone-50 border border-stone-300 rounded-lg text-xs font-semibold text-stone-900"
                             />
                           </div>
                         ) : (
-                          <span className="text-stone-400 italic">Sem atendimento</span>
+                          <span className="text-xs text-stone-400 italic pr-2">
+                            Sem atendimento
+                          </span>
                         )}
                       </div>
                     );
@@ -644,28 +692,44 @@ export function DadosArenaModal({
                 </div>
 
                 {/* Feriados / Datas especiais */}
-                <div className="pt-3 border-t border-stone-100 space-y-2.5">
-                  <span className="block text-xs font-semibold text-stone-700">
-                    Feriados / Datas especiais
-                  </span>
+                <div className="pt-4 border-t border-stone-100 space-y-3">
+                  <div>
+                    <span className="block text-xs font-bold text-stone-800">
+                      Feriados / Datas especiais
+                    </span>
+                    <span className="text-[11px] text-stone-500">
+                      Escolha a data, informe o rótulo (opcional) e clique em Adicionar
+                    </span>
+                  </div>
+
+                  {ferErro && (
+                    <div className="flex items-center gap-1.5 rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs text-red-700">
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                      <span>{ferErro}</span>
+                    </div>
+                  )}
+
                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
                     <input
                       type="date"
                       value={novoFerData}
-                      onChange={(e) => setNovoFerData(e.target.value)}
-                      className="sm:col-span-3 px-2.5 py-1.5 bg-white border border-stone-300 rounded-lg text-xs text-stone-900"
+                      onChange={(e) => {
+                        setNovoFerData(e.target.value);
+                        setFerErro(null);
+                      }}
+                      className="sm:col-span-3 px-2.5 py-2 bg-white border border-stone-300 rounded-xl text-xs text-stone-900"
                     />
                     <input
                       type="text"
                       value={novoFerDesc}
                       onChange={(e) => setNovoFerDesc(e.target.value)}
-                      placeholder="Rótulo (ex: Feriado)"
-                      className="sm:col-span-3 px-2.5 py-1.5 bg-white border border-stone-300 rounded-lg text-xs text-stone-900"
+                      placeholder="Rótulo (ex: Natal)"
+                      className="sm:col-span-4 px-3 py-2 bg-white border border-stone-300 rounded-xl text-xs text-stone-900"
                     />
                     <select
                       value={novoFerFechado ? 'fechado' : 'reduzido'}
                       onChange={(e) => setNovoFerFechado(e.target.value === 'fechado')}
-                      className="sm:col-span-3 px-2.5 py-1.5 bg-white border border-stone-300 rounded-lg text-xs text-stone-900"
+                      className="sm:col-span-3 px-2.5 py-2 bg-white border border-stone-300 rounded-xl text-xs text-stone-900"
                     >
                       <option value="fechado">Fechado</option>
                       <option value="reduzido">Horário reduzido</option>
@@ -673,7 +737,7 @@ export function DadosArenaModal({
                     <button
                       type="button"
                       onClick={adicionarFeriado}
-                      className="sm:col-span-3 inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-semibold text-stone-800 cursor-pointer"
+                      className="sm:col-span-2 inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-xs font-bold text-stone-950 cursor-pointer transition"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       Adicionar
@@ -681,8 +745,8 @@ export function DadosArenaModal({
                   </div>
 
                   {!novoFerFechado && (
-                    <div className="flex items-center gap-2 text-xs text-stone-600">
-                      <span>Horário reduzido:</span>
+                    <div className="flex items-center gap-2 text-xs text-stone-600 bg-amber-50/60 border border-amber-200 rounded-xl px-3 py-2">
+                      <span className="font-semibold text-amber-900">Horário reduzido:</span>
                       <input
                         type="time"
                         value={novoFerAbre}
@@ -704,24 +768,32 @@ export function DadosArenaModal({
                       {feriados.map((f, idx) => (
                         <div
                           key={idx}
-                          className="flex items-center justify-between px-3 py-1.5 rounded-lg bg-stone-50 border border-stone-200 text-xs"
+                          className="flex items-center justify-between px-3.5 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs"
                         >
-                          <span className="text-stone-700">
-                            <strong>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-bold text-stone-900">
                               {new Date(`${f.data}T12:00:00`).toLocaleDateString('pt-BR')}
-                            </strong>{' '}
-                            — {f.descricao} (
-                            {f.fechado
-                              ? 'Fechado'
-                              : `Reduzido: ${f.abre || '08:00'} às ${f.fecha || '14:00'}`}
-                            )
-                          </span>
+                            </span>
+                            <span className="text-stone-700">{f.descricao}</span>
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                f.fechado
+                                  ? 'bg-red-50 text-red-700 border border-red-200'
+                                  : 'bg-amber-50 text-amber-800 border border-amber-200'
+                              }`}
+                            >
+                              {f.fechado
+                                ? 'Fechado'
+                                : `Reduzido: ${f.abre || '08:00'} às ${f.fecha || '14:00'}`}
+                            </span>
+                          </div>
                           <button
                             type="button"
                             onClick={() =>
                               setFeriados((prev) => prev.filter((_, i) => i !== idx))
                             }
-                            className="text-red-600 hover:text-red-800 cursor-pointer"
+                            className="p-1 text-red-600 hover:text-red-800 cursor-pointer"
+                            title="Remover feriado"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
