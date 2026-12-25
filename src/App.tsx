@@ -1,20 +1,33 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { Layout } from '@/components/Layout';
-import { LoginPage } from '@/pages/LoginPage';
-import { CadastroPage } from '@/pages/CadastroPage';
-import { DashboardPage } from '@/pages/DashboardPage';
+import { EntradaPage } from '@/pages/EntradaPage';
+import { EscolhaAreaPage } from '@/pages/EscolhaAreaPage';
+import { HojeNaArenaPage } from '@/pages/arena/HojeNaArenaPage';
 import { AlunosPage } from '@/pages/AlunosPage';
 import { NovoAlunoPage } from '@/pages/NovoAlunoPage';
 import { AlunoDetalhesPage } from '@/pages/AlunoDetalhesPage';
+import { AgendaPage } from '@/pages/arena/AgendaPage';
+import { CalendarioPage } from '@/pages/arena/CalendarioPage';
+import { TurmasPage } from '@/pages/arena/TurmasPage';
+import { IntegracoesPage } from '@/pages/arena/IntegracoesPage';
+import { ConfiguracoesPage } from '@/pages/arena/ConfiguracoesPage';
+import {
+  ProfHojePage,
+  ProfAgendaPage,
+  ProfTurmasPage,
+  ProfParticularesPage,
+  ProfAlunosPage,
+  ProfFinanceiroPage,
+} from '@/pages/prof/ProfPages';
 
 function ModulePlaceholder({ title, description }: { title: string; description: string }) {
   return (
     <Layout>
-      <h1 className="text-2xl font-bold text-white">{title}</h1>
-      <p className="text-sm text-slate-400 mt-1">{description}</p>
-      <div className="mt-6 rounded-2xl bg-slate-900 border border-slate-800 p-8 text-sm text-slate-400">
-        Módulo estruturado na navegação do Q8 Arena. Pronto para implementação nas próximas etapas.
+      <h1 className="text-2xl font-bold text-stone-900">{title}</h1>
+      <p className="text-sm text-stone-500 mt-1">{description}</p>
+      <div className="mt-6 rounded-2xl bg-white border border-stone-200 shadow-sm p-8 text-sm text-stone-600">
+        Módulo estruturado na área Q8 Arena. Pronto para expansão nas próximas etapas.
       </div>
     </Layout>
   );
@@ -25,59 +38,75 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/cadastro" element={<CadastroPage />} />
-          <Route path="/dashboard" element={<DashboardPage />} />
-          <Route path="/alunos" element={<AlunosPage />} />
-          <Route path="/alunos/novo" element={<NovoAlunoPage />} />
-          <Route path="/alunos/:id" element={<AlunoDetalhesPage />} />
+          {/* Entrada e Escolha de Área */}
+          <Route path="/" element={<EntradaPage />} />
+          <Route path="/escolher" element={<EscolhaAreaPage />} />
+
+          {/* Área Q8 Arena */}
+          <Route path="/arena" element={<HojeNaArenaPage />} />
+          <Route path="/arena/alunos" element={<AlunosPage />} />
+          <Route path="/arena/alunos/novo" element={<NovoAlunoPage />} />
+          <Route path="/arena/alunos/:id" element={<AlunoDetalhesPage />} />
+          <Route path="/arena/agenda" element={<AgendaPage />} />
+          <Route path="/arena/calendario" element={<CalendarioPage />} />
           <Route
-            path="/agenda"
+            path="/arena/quadras"
             element={
               <ModulePlaceholder
-                title="Grade de Quadras"
-                description="Controle de horários por quadra: turmas, locações, aulas particulares, day use, torneios e bloqueios."
+                title="Quadras"
+                description="Lista de quadras com modalidade, cobertura, iluminação e status."
               />
             }
           />
+          <Route path="/arena/turmas" element={<TurmasPage />} />
           <Route
-            path="/turmas"
-            element={
-              <ModulePlaceholder
-                title="Turmas"
-                description="Turmas por modalidade e nível com divisão de vagas (Mensalista, TotalPass, Wellhub e Avulso)."
-              />
-            }
-          />
-          <Route
-            path="/professores"
+            path="/arena/professores"
             element={
               <ModulePlaceholder
                 title="Professores"
-                description="Professores da arena, turmas vinculadas, chamada e repasses do mês."
+                description="Professores ligados à arena, turmas, chamada e repasse do mês."
               />
             }
           />
           <Route
-            path="/financeiro"
+            path="/arena/planos"
+            element={
+              <ModulePlaceholder
+                title="Planos e Pacotes"
+                description="Planos mensais, pacotes de aulas, day use e valores em R$."
+              />
+            }
+          />
+          <Route
+            path="/arena/financeiro"
             element={
               <ModulePlaceholder
                 title="Financeiro"
-                description="Mensalidades, pacotes, locações, day use, contas a receber e inadimplência."
+                description="Entradas, saídas, contas a receber, inadimplência, repasses e fechamento do mês."
               />
             }
           />
           <Route
-            path="/torneios"
+            path="/arena/torneios"
             element={
               <ModulePlaceholder
                 title="Torneios"
-                description="Inscrições, categorias, duplas, chaves e placares da arena."
+                description="Inscrições, categorias, duplas, chave e placar da arena."
               />
             }
           />
-          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/arena/integracoes" element={<IntegracoesPage />} />
+          <Route path="/arena/configuracoes" element={<ConfiguracoesPage />} />
+
+          {/* Área Q8 Prof */}
+          <Route path="/prof" element={<ProfHojePage />} />
+          <Route path="/prof/agenda" element={<ProfAgendaPage />} />
+          <Route path="/prof/turmas" element={<ProfTurmasPage />} />
+          <Route path="/prof/particulares" element={<ProfParticularesPage />} />
+          <Route path="/prof/alunos" element={<ProfAlunosPage />} />
+          <Route path="/prof/financeiro" element={<ProfFinanceiroPage />} />
+
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+﻿import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Layout } from '@/components/Layout';
 import { neon } from '@/lib/neon';
@@ -202,13 +202,13 @@ export function AlunoDetalhesPage() {
     return (
       <Layout>
         <Link
-          to="/alunos"
-          className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-white mb-4"
+          to="/arena/alunos"
+          className="inline-flex items-center gap-1.5 text-sm text-stone-500 hover:text-stone-900 mb-4"
         >
           <ArrowLeft className="w-4 h-4" />
           Voltar para Alunos
         </Link>
-        <div className="rounded-2xl bg-slate-900 border border-slate-800 p-8 text-center text-slate-400">
+        <div className="rounded-2xl bg-white border border-stone-200 p-8 text-center text-stone-500">
           Aluno não encontrado.
         </div>
       </Layout>
@@ -222,21 +222,21 @@ export function AlunoDetalhesPage() {
     <Layout>
       <div className="mb-6">
         <Link
-          to="/alunos"
-          className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-white mb-3"
+          to="/arena/alunos"
+          className="inline-flex items-center gap-1.5 text-sm text-stone-500 hover:text-stone-900 mb-3"
         >
           <ArrowLeft className="w-4 h-4" />
           Voltar para Alunos
         </Link>
-        <h1 className="text-2xl font-bold text-white">{aluno.nome}</h1>
+        <h1 className="text-2xl font-bold text-stone-900">{aluno.nome}</h1>
       </div>
 
       {feedback && (
         <div
           className={`mb-5 flex items-center gap-2 rounded-xl border p-3.5 text-sm ${
             feedback.tipo === 'ok'
-              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-              : 'bg-red-500/10 border-red-500/30 text-red-300'
+              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-800'
+              : 'bg-red-500/10 border-red-500/30 text-red-700'
           }`}
         >
           {feedback.tipo === 'ok' ? (
@@ -252,14 +252,14 @@ export function AlunoDetalhesPage() {
         {/* Seção 1 — Dados do Aluno */}
         <form
           onSubmit={handleSalvarDados}
-          className="rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden"
+          className="rounded-2xl bg-white border border-stone-200 overflow-hidden"
         >
-          <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-white">Dados do Aluno</h2>
+          <div className="px-6 py-4 border-b border-stone-200 flex items-center justify-between">
+            <h2 className="text-lg font-semibold text-stone-900">Dados do Aluno</h2>
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 text-slate-950 font-semibold text-xs transition cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 text-stone-950 font-semibold text-xs transition cursor-pointer"
             >
               {saving ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -270,7 +270,7 @@ export function AlunoDetalhesPage() {
             </button>
           </div>
 
-          <div className="flex border-b border-slate-800">
+          <div className="flex border-b border-stone-200">
             {(
               [
                 { key: 'pessoal', label: 'Pessoal' },
@@ -285,7 +285,7 @@ export function AlunoDetalhesPage() {
                 className={`px-5 py-3 text-sm font-medium border-b-2 transition cursor-pointer ${
                   tabDados === t.key
                     ? 'border-emerald-400 text-emerald-400'
-                    : 'border-transparent text-slate-400 hover:text-white'
+                    : 'border-transparent text-stone-500 hover:text-stone-900'
                 }`}
               >
                 {t.label}
@@ -297,30 +297,30 @@ export function AlunoDetalhesPage() {
             {tabDados === 'pessoal' && (
               <>
                 <div className="md:col-span-2">
-                  <label className="block text-xs text-slate-400 mb-1">Nome</label>
+                  <label className="block text-xs text-stone-500 mb-1">Nome</label>
                   <input
                     type="text"
                     value={aluno.nome}
                     onChange={(e) => setAluno({ ...aluno, nome: e.target.value })}
-                    className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white"
+                    className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm text-stone-900"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1">WhatsApp</label>
+                  <label className="block text-xs text-stone-500 mb-1">WhatsApp</label>
                   <input
                     type="text"
                     value={aluno.whatsapp || ''}
                     onChange={(e) => setAluno({ ...aluno, whatsapp: e.target.value })}
-                    className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white"
+                    className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm text-stone-900"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1">Email</label>
+                  <label className="block text-xs text-stone-500 mb-1">Email</label>
                   <input
                     type="email"
                     value={aluno.email || ''}
                     onChange={(e) => setAluno({ ...aluno, email: e.target.value })}
-                    className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white"
+                    className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm text-stone-900"
                   />
                 </div>
               </>
@@ -329,7 +329,7 @@ export function AlunoDetalhesPage() {
             {tabDados === 'esportivo' && (
               <>
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1">
+                  <label className="block text-xs text-stone-500 mb-1">
                     Origem principal
                   </label>
                   <select
@@ -337,7 +337,7 @@ export function AlunoDetalhesPage() {
                     onChange={(e) =>
                       setAluno({ ...aluno, origem_principal: e.target.value })
                     }
-                    className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white"
+                    className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm text-stone-900"
                   >
                     <option value="mensalista">Mensalista</option>
                     <option value="totalpass">TotalPass</option>
@@ -346,7 +346,7 @@ export function AlunoDetalhesPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1">
+                  <label className="block text-xs text-stone-500 mb-1">
                     Créditos disponíveis
                   </label>
                   <input
@@ -358,7 +358,7 @@ export function AlunoDetalhesPage() {
                         creditos_disponiveis: Number(e.target.value) || 0,
                       })
                     }
-                    className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white"
+                    className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm text-stone-900"
                   />
                 </div>
               </>
@@ -367,7 +367,7 @@ export function AlunoDetalhesPage() {
             {tabDados === 'saude' && (
               <>
                 <div className="md:col-span-2">
-                  <label className="block text-xs text-slate-400 mb-1">
+                  <label className="block text-xs text-stone-500 mb-1">
                     Restrições físicas
                   </label>
                   <textarea
@@ -376,11 +376,11 @@ export function AlunoDetalhesPage() {
                     onChange={(e) =>
                       setAluno({ ...aluno, restricoes_fisicas: e.target.value })
                     }
-                    className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white"
+                    className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm text-stone-900"
                   />
                 </div>
                 <div className="md:col-span-2">
-                  <label className="block text-xs text-slate-400 mb-1">
+                  <label className="block text-xs text-stone-500 mb-1">
                     Observações
                   </label>
                   <textarea
@@ -389,7 +389,7 @@ export function AlunoDetalhesPage() {
                     onChange={(e) =>
                       setAluno({ ...aluno, observacoes: e.target.value })
                     }
-                    className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white"
+                    className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm text-stone-900"
                   />
                 </div>
               </>
@@ -398,11 +398,11 @@ export function AlunoDetalhesPage() {
         </form>
 
         {/* Seção 2 — Reservas & Presença */}
-        <div className="rounded-2xl bg-slate-900 border border-slate-800 p-6">
+        <div className="rounded-2xl bg-white border border-stone-200 p-6">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div>
-              <h2 className="text-lg font-semibold text-white">Reservas & Presença</h2>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <h2 className="text-lg font-semibold text-stone-900">Reservas & Presença</h2>
+              <p className="text-xs text-stone-500 mt-0.5">
                 Presenças: {totalPresencas} · Faltas: {totalFaltas} · Créditos:{' '}
                 {aluno.creditos_disponiveis ?? 0}
               </p>
@@ -410,7 +410,7 @@ export function AlunoDetalhesPage() {
             <button
               type="button"
               onClick={() => setModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm text-white transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-slate-700 text-sm text-stone-900 transition cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               Nova Reserva / Check-in
@@ -418,24 +418,24 @@ export function AlunoDetalhesPage() {
           </div>
 
           {reservas.length === 0 ? (
-            <p className="text-sm text-slate-500">Nenhuma reserva registrada ainda.</p>
+            <p className="text-sm text-stone-500">Nenhuma reserva registrada ainda.</p>
           ) : (
             <div className="space-y-2">
               {reservas.map((r) => (
                 <div
                   key={r.id}
-                  className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 text-sm"
+                  className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-stone-50 border border-stone-200 text-sm"
                 >
                   <div>
-                    <p className="font-medium text-white">
+                    <p className="font-medium text-stone-900">
                       {r.turmas?.nome || 'Turma'}
                     </p>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-stone-500">
                       {new Date(`${r.data}T00:00:00`).toLocaleDateString('pt-BR')} ·{' '}
                       {r.origem}
                     </p>
                   </div>
-                  <span className="px-2.5 py-0.5 rounded-full text-xs bg-slate-800 text-slate-200">
+                  <span className="px-2.5 py-0.5 rounded-full text-xs bg-stone-100 text-stone-800">
                     {r.status}
                   </span>
                 </div>
@@ -445,11 +445,11 @@ export function AlunoDetalhesPage() {
         </div>
 
         {/* Seção 3 — Financeiro & Planejamento */}
-        <div className="rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-6">
+        <div className="rounded-2xl bg-white border border-stone-200 p-6 space-y-6">
           <div>
-            <h2 className="text-lg font-semibold text-white mb-3">Financeiro</h2>
+            <h2 className="text-lg font-semibold text-stone-900 mb-3">Financeiro</h2>
             {pagamentos.length === 0 ? (
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-stone-500">
                 Nenhum lançamento financeiro registrado ainda.
               </p>
             ) : (
@@ -457,11 +457,11 @@ export function AlunoDetalhesPage() {
                 {pagamentos.map((p) => (
                   <div
                     key={p.id}
-                    className="flex items-center justify-between p-3 rounded-xl bg-slate-950 border border-slate-800 text-sm"
+                    className="flex items-center justify-between p-3 rounded-xl bg-stone-50 border border-stone-200 text-sm"
                   >
                     <div>
-                      <p className="font-medium text-white">{p.descricao}</p>
-                      <p className="text-xs text-slate-400">
+                      <p className="font-medium text-stone-900">{p.descricao}</p>
+                      <p className="text-xs text-stone-500">
                         {p.forma_pagamento || '—'} ·{' '}
                         {p.data_vencimento
                           ? new Date(`${p.data_vencimento}T00:00:00`).toLocaleDateString(
@@ -471,10 +471,10 @@ export function AlunoDetalhesPage() {
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="font-semibold text-white">
+                      <p className="font-semibold text-stone-900">
                         R$ {Number(p.valor).toFixed(2).replace('.', ',')}
                       </p>
-                      <span className="text-xs text-slate-400">{p.status}</span>
+                      <span className="text-xs text-stone-500">{p.status}</span>
                     </div>
                   </div>
                 ))}
@@ -482,7 +482,7 @@ export function AlunoDetalhesPage() {
             )}
           </div>
 
-          <div className="border-t border-slate-800 pt-6">
+          <div className="border-t border-stone-200 pt-6">
             <PlanosTreinoSection
               arenaId={aluno.arena_id}
               aluno={aluno}
@@ -498,28 +498,28 @@ export function AlunoDetalhesPage() {
         <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
           <form
             onSubmit={handleSalvarReserva}
-            className="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-4"
+            className="w-full max-w-md rounded-2xl bg-white border border-stone-200 p-6 space-y-4"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-semibold text-white">
+              <h3 className="text-lg font-semibold text-stone-900">
                 Nova Reserva / Check-in
               </h3>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="text-slate-400 hover:text-white"
+                className="text-stone-500 hover:text-stone-900"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Turma</label>
+              <label className="block text-xs text-stone-500 mb-1">Turma</label>
               <select
                 required
                 value={resTurmaId}
                 onChange={(e) => setResTurmaId(e.target.value)}
-                className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white"
+                className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm text-stone-900"
               >
                 <option value="">Selecione uma turma...</option>
                 {turmas.map((t) => (
@@ -531,23 +531,23 @@ export function AlunoDetalhesPage() {
             </div>
 
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Data</label>
+              <label className="block text-xs text-stone-500 mb-1">Data</label>
               <input
                 type="date"
                 required
                 value={resData}
                 onChange={(e) => setResData(e.target.value)}
-                className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white"
+                className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm text-stone-900"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs text-slate-400 mb-1">Origem</label>
+                <label className="block text-xs text-stone-500 mb-1">Origem</label>
                 <select
                   value={resOrigem}
                   onChange={(e) => setResOrigem(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white"
+                  className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm text-stone-900"
                 >
                   <option value="mensalista">Mensalista</option>
                   <option value="totalpass">TotalPass</option>
@@ -556,11 +556,11 @@ export function AlunoDetalhesPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-xs text-slate-400 mb-1">Status</label>
+                <label className="block text-xs text-stone-500 mb-1">Status</label>
                 <select
                   value={resStatus}
                   onChange={(e) => setResStatus(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white"
+                  className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm text-stone-900"
                 >
                   <option value="confirmada">Confirmada</option>
                   <option value="presente">Presente</option>
@@ -573,14 +573,14 @@ export function AlunoDetalhesPage() {
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="px-4 py-2 rounded-xl border border-slate-800 text-sm text-slate-300"
+                className="px-4 py-2 rounded-xl border border-stone-200 text-sm text-stone-700"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={savingRes}
-                className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-semibold text-sm cursor-pointer"
               >
                 {savingRes ? 'Salvando...' : 'Salvar reserva'}
               </button>

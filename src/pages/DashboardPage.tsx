@@ -111,7 +111,7 @@ export function DashboardPage() {
             id: p.id,
             titulo: p.descricao || 'Pagamento em atraso',
             subtitulo: `R$ ${Number(p.valor || 0).toFixed(2).replace('.', ',')}`,
-            to: p.aluno_id ? `/alunos/${p.aluno_id}` : '/financeiro',
+            to: p.aluno_id ? `/arena/alunos/${p.aluno_id}` : '/arena/financeiro',
           }));
 
         if (agendamentos.some((a) => a.tipo === 'bloqueio_chuva')) {
@@ -119,7 +119,7 @@ export function DashboardPage() {
             id: 'chuva-hoje',
             titulo: 'Bloqueio por chuva registrado hoje',
             subtitulo: 'Ver grade de quadras',
-            to: '/agenda',
+            to: '/arena/agenda',
           });
         }
 
