@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Layout } from '@/components/Layout';
 import { useArena } from '@/hooks/useArena';
 import { neon } from '@/lib/neon';
@@ -11,7 +11,6 @@ import {
   Loader2,
   X,
   AlertCircle,
-  Settings,
   ArrowUp,
   ArrowDown,
   LayoutGrid,
@@ -131,6 +130,7 @@ export function AgendaPage() {
   const [qObservacao, setQObservacao] = useState('');
   const [qAtiva, setQAtiva] = useState(true);
   const [qErro, setQErro] = useState<string | null>(null);
+  const [qSucesso, setQSucesso] = useState<string | null>(null);
   const [salvandoQuadra, setSalvandoQuadra] = useState(false);
 
   // Modal de criação / edição de compromisso
@@ -139,7 +139,12 @@ export function AgendaPage() {
   const [formQuadraId, setFormQuadraId] = useState('');
   const [formHorario, setFormHorario] = useState('07:00');
   const [formTipo, setFormTipo] = useState<Agendamento['tipo']>('aula');
+  const [formOrigem, setFormOrigem] = useState('mensalista');
   const [formOutrosLabel, setFormOutrosLabel] = useState('');
+  const [formOverride, setFormOverride] = useState(false);
+  const [origensAtivas, setOrigensAtivas] = useState<Array<{ codigo: string; nome: string; sigla: string | null }>>([]);
+  const [limitesMes, setLimitesMes] = useState<Array<{ origem_codigo: string; categoria: string; limite_mensal: number; permitir_override: boolean }>>([]);
+  const [usoMesAtual, setUsoMesAtual] = useState<Record<string, number>>({});
   const [formErro, setFormErro] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
 
@@ -181,7 +186,8 @@ export function AgendaPage() {
       }
       setQuadras(listaQuadras);
 
-      const [agRes, outRes] = await Promise.all([
+      const inicioMes = `${dataSelecionada.slice(0, 7)}-01`;
+      const [agRes, outRes, origRes, limRes, mesRes] = await Promise.all([
         neon
           .from('agendamentos_quadra')
           .select(
@@ -196,10 +202,33 @@ export function AgendaPage() {
           .select('id, nome')
           .eq('arena_id', arena.id)
           .order('nome', { ascending: true }),
+        neon
+          .from('booking_origins')
+          .select('codigo, nome, sigla')
+          .eq('arena_id', arena.id)
+          .eq('ativo', true),
+        neon
+          .from('monthly_origin_limits')
+          .select('origem_codigo, categoria, limite_mensal, permitir_override')
+          .eq('arena_id', arena.id),
+        neon
+          .from('agendamentos_quadra')
+          .select('origem, tipo')
+          .eq('arena_id', arena.id)
+          .gte('data', inicioMes)
+          .neq('status', 'cancelado'),
       ]);
 
       setAgendamentos((agRes.data ?? []) as Agendamento[]);
       setTiposOutros((outRes.data ?? []) as TipoOutro[]);
+      setOrigensAtivas((origRes.data ?? []) as Array<{ codigo: string; nome: string; sigla: string | null }>);
+      setLimitesMes((limRes.data ?? []) as Array<{ origem_codigo: string; categoria: string; limite_mensal: number; permitir_override: boolean }>);
+      const contagem: Record<string, number> = {};
+      for (const row of (mesRes.data ?? []) as Array<{ origem: string | null; tipo: string }>) {
+        const k = `${row.origem || 'mensalista'}:${row.tipo}`;
+        contagem[k] = (contagem[k] || 0) + 1;
+      }
+      setUsoMesAtual(contagem);
     } finally {
       setLoading(false);
     }
@@ -262,7 +291,13 @@ export function AgendaPage() {
         if (error) throw new Error(error.message);
       }
       setQuadraFormOpen(false);
+      setQNome('');
+      setQObservacao('');
+      setQSucesso('Quadra salva no Neon com sucesso!');
       await loadData();
+      if (!editQuadraId) {
+        abrirNovaQuadraForm();
+      }
     } catch (err) {
       setQErro(err instanceof Error ? err.message : 'Erro ao salvar quadra.');
     } finally {
@@ -293,6 +328,8 @@ export function AgendaPage() {
     setFormQuadraId(quadraId);
     setFormHorario(horario);
     setFormTipo('aula');
+    setFormOrigem('mensalista');
+    setFormOverride(false);
     setFormOutrosLabel('');
     setFormErro(null);
     setModalOpen(true);
@@ -331,6 +368,25 @@ export function AgendaPage() {
       return;
     }
 
+    const regraLimite = limitesMes.find(
+      (l) => l.origem_codigo === formOrigem && l.categoria === formTipo
+    );
+    const usoAtual = usoMesAtual[`${formOrigem}:${formTipo}`] || 0;
+    if (
+      !editando &&
+      regraLimite &&
+      regraLimite.limite_mensal > 0 &&
+      usoAtual >= regraLimite.limite_mensal &&
+      !formOverride
+    ) {
+      setFormErro(
+        regraLimite.permitir_override
+          ? `Limite mensal atingido (${usoAtual}/${regraLimite.limite_mensal}). Marque "Autorizar exceção" para confirmar.`
+          : `Limite mensal atingido (${usoAtual}/${regraLimite.limite_mensal}) e exceção não permitida para este vínculo.`
+      );
+      return;
+    }
+
     setSalvando(true);
     try {
       const horaNum = parseInt(formHorario.slice(0, 2), 10);
@@ -356,6 +412,7 @@ export function AgendaPage() {
             horario_inicio: formHorario,
             horario_fim: horarioFim,
             tipo: formTipo,
+            origem: formOrigem,
             outros_label: formTipo === 'outros' ? formOutrosLabel.trim() : null,
           })
           .eq('id', editando.id);
@@ -368,6 +425,7 @@ export function AgendaPage() {
           horario_inicio: formHorario,
           horario_fim: horarioFim,
           tipo: formTipo,
+          origem: formOrigem,
           outros_label: formTipo === 'outros' ? formOutrosLabel.trim() : null,
           status: 'confirmado',
         });
@@ -468,15 +526,6 @@ export function AgendaPage() {
             onChange={(e) => e.target.value && setDataSelecionada(e.target.value)}
             className="px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm text-stone-900"
           />
-
-          <button
-            type="button"
-            onClick={() => setConfigOpen(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-stone-100 border border-amber-400/40 text-amber-700 font-semibold text-sm transition cursor-pointer"
-          >
-            <Settings className="w-4 h-4" />
-            Configurar quadras
-          </button>
         </div>
       </div>
 
@@ -804,8 +853,9 @@ export function AgendaPage() {
                   {editQuadraId ? 'Editar Quadra' : 'Nova Quadra'}
                 </h4>
 
-                {qErro && (
-                  <p className="text-xs text-red-400">{qErro}</p>
+                {qErro && <p className="text-xs text-red-600 font-medium">{qErro}</p>}
+                {qSucesso && (
+                  <p className="text-xs text-emerald-700 font-medium">{qSucesso}</p>
                 )}
 
                 <div>
@@ -1069,6 +1119,69 @@ export function AgendaPage() {
                   );
                 })}
               </div>
+            </div>
+
+            <div>
+              <label className="block text-xs text-stone-500 mb-1">
+                Vínculo / Origem
+              </label>
+              <select
+                value={formOrigem}
+                onChange={(e) => {
+                  setFormOrigem(e.target.value);
+                  setFormOverride(false);
+                }}
+                className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm text-stone-900"
+              >
+                {origensAtivas.length > 0 ? (
+                  origensAtivas.map((o) => (
+                    <option key={o.codigo} value={o.codigo}>
+                      {o.sigla ? `${o.sigla} · ` : ''}
+                      {o.nome}
+                    </option>
+                  ))
+                ) : (
+                  <>
+                    <option value="mensalista">MEN · Mensalista</option>
+                    <option value="totalpass">TP · TotalPass</option>
+                    <option value="wellhub">GP · Wellhub</option>
+                    <option value="avulso">AV · Avulso</option>
+                    <option value="cortesia">CORT · Cortesia</option>
+                  </>
+                )}
+              </select>
+              {(() => {
+                const lim = limitesMes.find(
+                  (l) => l.origem_codigo === formOrigem && l.categoria === formTipo
+                );
+                if (!lim || lim.limite_mensal <= 0) return null;
+                const usado = usoMesAtual[`${formOrigem}:${formTipo}`] || 0;
+                const atingiu = usado >= lim.limite_mensal;
+                return (
+                  <div className="mt-1.5 flex items-center justify-between text-xs">
+                    <span
+                      className={
+                        atingiu
+                          ? 'text-red-600 font-semibold'
+                          : 'text-stone-500'
+                      }
+                    >
+                      Uso no mês: {usado} / {lim.limite_mensal}
+                    </span>
+                    {atingiu && lim.permitir_override && (
+                      <label className="flex items-center gap-1 text-amber-700 font-semibold cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={formOverride}
+                          onChange={(e) => setFormOverride(e.target.checked)}
+                          className="accent-amber-500"
+                        />
+                        Autorizar exceção
+                      </label>
+                    )}
+                  </div>
+                );
+              })()}
             </div>
 
             {formTipo === 'outros' && (

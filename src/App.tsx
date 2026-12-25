@@ -33,13 +33,21 @@ function ModulePlaceholder({ title, description }: { title: string; description:
   );
 }
 
+const REQUIRE_AUTH = false;
+
 export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
         <Routes>
           {/* Entrada e Escolha de Área */}
-          <Route path="/" element={<EntradaPage />} />
+          <Route
+            path="/"
+            element={
+              REQUIRE_AUTH ? <EntradaPage /> : <Navigate to="/arena" replace />
+            }
+          />
+          <Route path="/entrar" element={<EntradaPage />} />
           <Route path="/escolher" element={<EscolhaAreaPage />} />
 
           {/* Área Q8 Arena */}
@@ -106,7 +114,10 @@ export default function App() {
           <Route path="/prof/alunos" element={<ProfAlunosPage />} />
           <Route path="/prof/financeiro" element={<ProfFinanceiroPage />} />
 
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route
+            path="*"
+            element={<Navigate to={REQUIRE_AUTH ? '/' : '/arena'} replace />}
+          />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

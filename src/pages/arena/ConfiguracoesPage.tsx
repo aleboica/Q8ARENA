@@ -16,6 +16,14 @@ import {
   Grid,
 } from 'lucide-react';
 import { QuadrasConfigSection } from '@/components/arena/QuadrasConfigSection';
+import {
+  DadosArenaSection,
+  DadosArenaModal,
+} from '@/components/arena/DadosArenaSection';
+import {
+  VinculosOrigensSection,
+  VinculosModal,
+} from '@/components/arena/VinculosOrigensSection';
 
 interface TurmaConfig {
   id: string;
@@ -79,7 +87,9 @@ function calcularHorarioFim(inicio: string, duracaoMin: number) {
 
 export function ConfiguracoesPage() {
   const { arena, loading: arenaLoading } = useArena();
-  const [secao, setSecao] = useState<'aulas' | 'quadras' | 'geral'>('quadras');
+  const [secao, setSecao] = useState<'dados' | 'quadras' | 'aulas' | 'vinculos'>('dados');
+  const [dadosModalOpen, setDadosModalOpen] = useState(false);
+  const [vinculosModalOpen, setVinculosModalOpen] = useState(false);
   const [aulas, setAulas] = useState<TurmaConfig[]>([]);
   const [quadras, setQuadras] = useState<QuadraOpt[]>([]);
   const [professores, setProfessores] = useState<ProfOpt[]>([]);
@@ -374,7 +384,35 @@ export function ConfiguracoesPage() {
           </p>
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setSecao('dados');
+              setDadosModalOpen(true);
+            }}
+            className={`px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer ${
+              secao === 'dados'
+                ? 'bg-amber-400 text-stone-950 shadow-sm'
+                : 'bg-white border border-stone-200 text-stone-700'
+            }`}
+          >
+            Dados da Arena
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setSecao('vinculos');
+              setVinculosModalOpen(true);
+            }}
+            className={`px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer ${
+              secao === 'vinculos'
+                ? 'bg-amber-400 text-stone-950 shadow-sm'
+                : 'bg-white border border-stone-200 text-stone-700'
+            }`}
+          >
+            Vínculos
+          </button>
           <button
             type="button"
             onClick={() => setSecao('quadras')}
@@ -399,17 +437,6 @@ export function ConfiguracoesPage() {
             <Dumbbell className="w-4 h-4" />
             Aulas
           </button>
-          <button
-            type="button"
-            onClick={() => setSecao('geral')}
-            className={`px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
-              secao === 'geral'
-                ? 'bg-amber-400 text-stone-950 shadow-sm'
-                : 'bg-white border border-stone-200 text-stone-700'
-            }`}
-          >
-            Dados da Arena
-          </button>
         </div>
       </div>
 
@@ -420,7 +447,17 @@ export function ConfiguracoesPage() {
         </div>
       )}
 
-      {secao === 'quadras' && arena ? (
+      {secao === 'dados' && arena ? (
+        <DadosArenaSection
+          arenaId={arena.id}
+          onOpenModal={() => setDadosModalOpen(true)}
+        />
+      ) : secao === 'vinculos' && arena ? (
+        <VinculosOrigensSection
+          arenaId={arena.id}
+          onOpenModal={() => setVinculosModalOpen(true)}
+        />
+      ) : secao === 'quadras' && arena ? (
         <QuadrasConfigSection arenaId={arena.id} />
       ) : secao === 'aulas' ? (
         <div className="space-y-4">
@@ -873,6 +910,20 @@ export function ConfiguracoesPage() {
             </div>
           </div>
         </div>
+      )}
+      {arena && (
+        <>
+          <DadosArenaModal
+            arenaId={arena.id}
+            open={dadosModalOpen}
+            onClose={() => setDadosModalOpen(false)}
+          />
+          <VinculosModal
+            arenaId={arena.id}
+            open={vinculosModalOpen}
+            onClose={() => setVinculosModalOpen(false)}
+          />
+        </>
       )}
     </Layout>
   );

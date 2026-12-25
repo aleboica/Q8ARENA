@@ -124,6 +124,7 @@ export function CalendarioPage() {
   const [horaFechamento, setHoraFechamento] = useState(() => {
     return Number(localStorage.getItem('q8_calendario_fechamento') || '23');
   });
+  const [intervaloMin, setIntervaloMin] = useState(30);
 
   const [dataRef, setDataRef] = useState(hoje);
   const [quadras, setQuadras] = useState<Quadra[]>([]);
@@ -164,12 +165,16 @@ export function CalendarioPage() {
 
   const slots30min = useMemo(() => {
     const list: string[] = [];
-    for (let h = horaAbertura; h < horaFechamento; h++) {
-      list.push(`${String(h).padStart(2, '0')}:00`);
-      list.push(`${String(h).padStart(2, '0')}:30`);
+    const startTotal = horaAbertura * 60;
+    const endTotal = horaFechamento * 60;
+    const step = Math.max(10, intervaloMin);
+    for (let t = startTotal; t < endTotal; t += step) {
+      const h = Math.floor(t / 60);
+      const m = t % 60;
+      list.push(`${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
     }
     return list;
-  }, [horaAbertura, horaFechamento]);
+  }, [horaAbertura, horaFechamento, intervaloMin]);
 
   const diasSemana = useMemo(() => {
     const seg = getMonday(dataRef);
@@ -203,7 +208,7 @@ export function CalendarioPage() {
       const start = visao === 'semanal' ? diasSemana[0] : diasMes[0].iso;
       const end = visao === 'semanal' ? diasSemana[6] : diasMes[41].iso;
 
-      const [qRes, agRes] = await Promise.all([
+      const [qRes, agRes, setRes] = await Promise.all([
         neon
           .from('quadras')
           .select('id, nome')
@@ -220,7 +225,17 @@ export function CalendarioPage() {
           .lte('data', end)
           .neq('status', 'cancelado')
           .order('horario_inicio', { ascending: true }),
+        neon
+          .from('arena_settings')
+          .select('slot_interval_minutes')
+          .eq('arena_id', arena.id)
+          .limit(1)
+          .single(),
       ]);
+
+      if (setRes.data?.slot_interval_minutes) {
+        setIntervaloMin(setRes.data.slot_interval_minutes);
+      }
 
       const qs = (qRes.data ?? []) as Quadra[];
       setQuadras(qs);

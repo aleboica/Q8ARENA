@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
+import { useArena } from '@/hooks/useArena';
 import {
   LayoutDashboard,
   CalendarDays,
-  Grid,
-  Dumbbell,
   Users,
   GraduationCap,
   Package,
@@ -21,8 +20,6 @@ const navItems = [
   { to: '/arena', label: 'Hoje na Arena', icon: LayoutDashboard, end: true },
   { to: '/arena/agenda', label: 'Grade de Quadras', icon: CalendarDays },
   { to: '/arena/calendario', label: 'Calendário', icon: CalendarDays },
-  { to: '/arena/quadras', label: 'Quadras', icon: Grid },
-  { to: '/arena/turmas', label: 'Turmas', icon: Dumbbell },
   { to: '/arena/alunos', label: 'Alunos', icon: Users },
   { to: '/arena/professores', label: 'Professores', icon: GraduationCap },
   { to: '/arena/planos', label: 'Planos e Pacotes', icon: Package },
@@ -33,18 +30,27 @@ const navItems = [
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
+  const { arena } = useArena();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const sidebarContent = (
     <div className="flex flex-col h-full">
       <div className="flex items-center justify-between px-5 py-5 border-b border-stone-200">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-amber-50 border border-amber-300 flex items-center justify-center">
-            <Trophy className="w-5 h-5 text-amber-600" />
-          </div>
+          {arena?.logo_url ? (
+            <img
+              src={arena.logo_url}
+              alt={arena.nome}
+              className="w-9 h-9 rounded-xl object-cover border border-amber-300"
+            />
+          ) : (
+            <div className="w-9 h-9 rounded-xl bg-amber-50 border border-amber-300 flex items-center justify-center">
+              <Trophy className="w-5 h-5 text-amber-600" />
+            </div>
+          )}
           <div>
             <span className="text-lg font-bold text-stone-900 tracking-tight block leading-none">
-              Q8 Arena
+              {arena?.nome || 'Q8 Arena'}
             </span>
             <span className="text-[11px] text-stone-500 font-medium">
               Gestão da Arena

@@ -68,8 +68,36 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             email: sessionUser.email,
             name: sessionUser.name,
           };
-          setUser(authUser);
           await ensureArenaRecord(authUser);
+          if (active) setUser(authUser);
+        } else if (active) {
+          // Modo aberto: autentica automaticamente em segundo plano para liberar JWT da Neon Data API
+          const devEmail = 'arena@q8arena.com.br';
+          const devPass = 'Q8ArenaDev2026!';
+          let u: { id: string; email: string; name?: string } | undefined;
+          try {
+            const loginRes = await neon.auth.signIn.email({ email: devEmail, password: devPass });
+            u = loginRes?.data?.user;
+          } catch {
+            // Conta ainda não existe — criar abaixo
+          }
+          if (!u) {
+            try {
+              const signUpRes = await neon.auth.signUp.email({
+                email: devEmail,
+                password: devPass,
+                name: 'Q8 Arena',
+              });
+              u = signUpRes?.data?.user;
+            } catch (signUpErr) {
+              console.error('Erro ao criar conta dev automática:', signUpErr);
+            }
+          }
+          if (active && u) {
+            const authUser: AuthUser = { id: u.id, email: u.email, name: u.name };
+            await ensureArenaRecord(authUser, 'Q8 Arena');
+            if (active) setUser(authUser);
+          }
         }
       } catch (err) {
         console.error('Erro ao restaurar sessão:', err);
