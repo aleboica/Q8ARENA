@@ -14,7 +14,6 @@ import {
   Clock,
   Sliders,
   Plug,
-  Pencil,
 } from 'lucide-react';
 
 interface HorarioDia {
@@ -54,6 +53,7 @@ const DEFAULT_HORARIOS: Record<string, HorarioDia> = {
 interface DadosArenaModalProps {
   arenaId: string;
   open: boolean;
+  inline?: boolean;
   onClose: () => void;
   onSaved?: () => void;
 }
@@ -61,6 +61,7 @@ interface DadosArenaModalProps {
 export function DadosArenaModal({
   arenaId,
   open,
+  inline = false,
   onClose,
   onSaved,
 }: DadosArenaModalProps) {
@@ -337,15 +338,15 @@ export function DadosArenaModal({
     }
   }
 
-  return (
-    <div
-      className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-3 sm:p-5"
-      onClick={onClose}
-    >
+  const formContent = (
       <form
         onSubmit={handleSalvar}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-3xl max-h-[92vh] bg-white border border-stone-200 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+        className={
+          inline
+            ? 'w-full bg-white border border-stone-200 rounded-2xl shadow-sm flex flex-col overflow-hidden'
+            : 'w-full max-w-3xl max-h-[92vh] bg-white border border-stone-200 rounded-2xl shadow-2xl flex flex-col overflow-hidden'
+        }
       >
         {/* Cabeçalho fixo */}
         <div className="px-6 py-4 border-b border-stone-200 flex items-center justify-between shrink-0 bg-white">
@@ -355,14 +356,16 @@ export function DadosArenaModal({
               Identidade, horários de funcionamento, regras de agendamento e integrações
             </p>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-2 rounded-xl text-stone-500 hover:text-stone-900 hover:bg-stone-100 cursor-pointer"
-            aria-label="Fechar modal"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          {!inline && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-2 rounded-xl text-stone-500 hover:text-stone-900 hover:bg-stone-100 cursor-pointer"
+              aria-label="Fechar modal"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          )}
         </div>
 
         {/* Corpo rolável */}
@@ -886,13 +889,15 @@ export function DadosArenaModal({
 
         {/* Rodapé fixo */}
         <div className="px-6 py-4 border-t border-stone-200 bg-white flex items-center justify-end gap-3 shrink-0">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-5 py-2.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-sm font-semibold text-stone-700 cursor-pointer"
-          >
-            Cancelar
-          </button>
+          {!inline && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-5 py-2.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-sm font-semibold text-stone-700 cursor-pointer"
+            >
+              Cancelar
+            </button>
+          )}
           <button
             type="submit"
             disabled={salvando || loading}
@@ -903,68 +908,31 @@ export function DadosArenaModal({
             ) : (
               <Save className="w-4 h-4" />
             )}
-            Salvar
+            Salvar Dados da Arena
           </button>
         </div>
       </form>
+  );
+
+  if (inline) return formContent;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-3 sm:p-5"
+      onClick={onClose}
+    >
+      {formContent}
     </div>
   );
 }
 
-export function DadosArenaSection({
-  arenaId,
-  onOpenModal,
-}: {
-  arenaId: string;
-  onOpenModal: () => void;
-}) {
-  const [resumo, setResumo] = useState<{
-    nome_arena: string;
-    whatsapp: string | null;
-    email: string | null;
-    slot_interval_minutes: number | null;
-    fuso_horario: string | null;
-  } | null>(null);
-
-  const loadResumo = useCallback(async () => {
-    const { data } = await neon
-      .from('arena_settings')
-      .select('nome_arena, whatsapp, email, slot_interval_minutes, fuso_horario')
-      .eq('arena_id', arenaId)
-      .limit(1)
-      .single();
-    if (data) setResumo(data);
-  }, [arenaId]);
-
-  useEffect(() => {
-    loadResumo();
-    window.addEventListener('q8-arena-updated', loadResumo);
-    return () => window.removeEventListener('q8-arena-updated', loadResumo);
-  }, [loadResumo]);
-
+export function DadosArenaSection({ arenaId }: { arenaId: string }) {
   return (
-    <div className="rounded-2xl bg-white border border-stone-200 shadow-sm p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div className="space-y-1">
-        <h2 className="text-lg font-bold text-stone-900">
-          {resumo?.nome_arena || 'Q8 Arena'}
-        </h2>
-        <p className="text-xs text-stone-500">
-          WhatsApp: {resumo?.whatsapp || 'Não informado'} · E-mail:{' '}
-          {resumo?.email || 'Não informado'}
-        </p>
-        <p className="text-xs text-stone-500">
-          Intervalo da grade: {resumo?.slot_interval_minutes || 60} min · Fuso:{' '}
-          {resumo?.fuso_horario || 'America/Sao_Paulo'}
-        </p>
-      </div>
-      <button
-        type="button"
-        onClick={onOpenModal}
-        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-stone-950 font-bold text-sm transition cursor-pointer shrink-0"
-      >
-        <Pencil className="w-4 h-4" />
-        Editar Dados da Arena
-      </button>
-    </div>
+    <DadosArenaModal
+      arenaId={arenaId}
+      open={true}
+      inline={true}
+      onClose={() => {}}
+    />
   );
 }

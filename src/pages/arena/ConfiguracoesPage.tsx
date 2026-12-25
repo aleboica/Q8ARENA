@@ -16,14 +16,8 @@ import {
   Grid,
 } from 'lucide-react';
 import { QuadrasConfigSection } from '@/components/arena/QuadrasConfigSection';
-import {
-  DadosArenaSection,
-  DadosArenaModal,
-} from '@/components/arena/DadosArenaSection';
-import {
-  VinculosOrigensSection,
-  VinculosModal,
-} from '@/components/arena/VinculosOrigensSection';
+import { DadosArenaSection } from '@/components/arena/DadosArenaSection';
+import { VinculosOrigensSection } from '@/components/arena/VinculosOrigensSection';
 
 interface TurmaConfig {
   id: string;
@@ -88,8 +82,6 @@ function calcularHorarioFim(inicio: string, duracaoMin: number) {
 export function ConfiguracoesPage() {
   const { arena, loading: arenaLoading } = useArena();
   const [secao, setSecao] = useState<'dados' | 'quadras' | 'aulas' | 'vinculos'>('dados');
-  const [dadosModalOpen, setDadosModalOpen] = useState(false);
-  const [vinculosModalOpen, setVinculosModalOpen] = useState(false);
   const [aulas, setAulas] = useState<TurmaConfig[]>([]);
   const [quadras, setQuadras] = useState<QuadraOpt[]>([]);
   const [professores, setProfessores] = useState<ProfOpt[]>([]);
@@ -387,10 +379,7 @@ export function ConfiguracoesPage() {
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            onClick={() => {
-              setSecao('dados');
-              setDadosModalOpen(true);
-            }}
+            onClick={() => setSecao('dados')}
             className={`px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer ${
               secao === 'dados'
                 ? 'bg-amber-400 text-stone-950 shadow-sm'
@@ -401,10 +390,7 @@ export function ConfiguracoesPage() {
           </button>
           <button
             type="button"
-            onClick={() => {
-              setSecao('vinculos');
-              setVinculosModalOpen(true);
-            }}
+            onClick={() => setSecao('vinculos')}
             className={`px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer ${
               secao === 'vinculos'
                 ? 'bg-amber-400 text-stone-950 shadow-sm'
@@ -447,17 +433,15 @@ export function ConfiguracoesPage() {
         </div>
       )}
 
-      {secao === 'dados' && arena ? (
-        <DadosArenaSection
-          arenaId={arena.id}
-          onOpenModal={() => setDadosModalOpen(true)}
-        />
-      ) : secao === 'vinculos' && arena ? (
-        <VinculosOrigensSection
-          arenaId={arena.id}
-          onOpenModal={() => setVinculosModalOpen(true)}
-        />
-      ) : secao === 'quadras' && arena ? (
+      {!arena ? (
+        <div className="flex items-center justify-center py-16">
+          <Loader2 className="w-7 h-7 text-amber-600 animate-spin" />
+        </div>
+      ) : secao === 'dados' ? (
+        <DadosArenaSection arenaId={arena.id} />
+      ) : secao === 'vinculos' ? (
+        <VinculosOrigensSection arenaId={arena.id} />
+      ) : secao === 'quadras' ? (
         <QuadrasConfigSection arenaId={arena.id} />
       ) : secao === 'aulas' ? (
         <div className="space-y-4">
@@ -576,11 +560,7 @@ export function ConfiguracoesPage() {
             </div>
           )}
         </div>
-      ) : (
-        <div className="rounded-2xl bg-white border border-stone-200 shadow-sm p-6 text-sm text-stone-600">
-          Dados gerais da arena ({arena?.nome || 'Q8 Arena'}).
-        </div>
-      )}
+      ) : null}
 
       {/* Modal Nova / Editar Aula */}
       {modalOpen && (
@@ -910,20 +890,6 @@ export function ConfiguracoesPage() {
             </div>
           </div>
         </div>
-      )}
-      {arena && (
-        <>
-          <DadosArenaModal
-            arenaId={arena.id}
-            open={dadosModalOpen}
-            onClose={() => setDadosModalOpen(false)}
-          />
-          <VinculosModal
-            arenaId={arena.id}
-            open={vinculosModalOpen}
-            onClose={() => setVinculosModalOpen(false)}
-          />
-        </>
       )}
     </Layout>
   );
